@@ -58,6 +58,9 @@ input[type=number]{width:5em}
 details{display:grid} summary{background:var(--card);border-radius:7px;padding:13px 16px;font-weight:700;cursor:pointer}
 details[open] summary{margin-bottom:12px} details fieldset+fieldset{margin-top:12px}
 #pw .n{color:var(--red)} #pw .s{color:#1f5fa8}
+#upd{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:var(--ink);border-radius:7px;padding:8px 8px 8px 14px;margin-bottom:10px;font-weight:700}
+#upd button{background:var(--red);border-color:var(--red);color:#fff;padding:8px 16px}
+[hidden]{display:none!important}
 .hint{color:var(--sub);font-size:14px;margin:8px 0 0} .hint:empty{display:none} .err{color:var(--red)}
 .bar{position:sticky;bottom:0;background:var(--edge);color:#fff;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
 .bar>div{max-width:648px;margin:auto}
@@ -97,8 +100,9 @@ details[open] summary{margin-bottom:12px} details fieldset+fieldset{margin-top:1
 </details>
 <p class="note">「が・で・を」はパスワードに入りません。必ず入れる単語は、知られている前提で強さに数えていません。つづりは画面のとおりに入力してください。生成したものはどこにも保存されません。</p>
 <p class="note" id="off" role="status"></p>
+<div class="row" id="chkrow" hidden><button id="chk">更新を確認</button><span class="note" id="chkmsg" role="status"></span></div>
 </main>
-<div class="bar"><div><div id="count" role="status"></div><div id="strength"></div><div id="crack"></div><div class="btns"><button id="gen">生成</button><button id="copy">コピー</button></div></div></div>
+<div class="bar"><div><div id="upd" role="status" hidden><span>新しい版があります</span><button id="updgo">更新する</button></div><div id="count" role="status"></div><div id="strength"></div><div id="crack"></div><div class="btns"><button id="gen">生成</button><button id="copy">コピー</button></div></div></div>
 <script>
 "use strict";
 const RAW = {
@@ -392,10 +396,31 @@ $("copy").onclick=async()=>{
   $("copy").textContent=ok?"コピーしました":"コピーできませんでした";
 };
 update();
+// ---- 更新 ----
+const VER=5;
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready)
-    .then(()=>{$("off").textContent="✓ オフラインで使えます"})
-    .catch(()=>{$("off").textContent="オフラインの準備ができませんでした。ネットにつないで開き直してください。"});
+  let reg; const show=()=>{$("upd").hidden=false;$("chkmsg").textContent=""};
+  // 保存済みの版が、今開いている版より新しければ知らせる
+  const look=async()=>{
+    if(reg.installing) return;
+    const n=Math.max(0,...(await caches.keys()).map(k=>+(/^karutapass-(\d+)$/.exec(k)||[])[1]||0));
+    if(n>VER) show();
+  };
+  const watch=w=>w&&w.addEventListener("statechange",()=>{if(w.state==="activated")look()});
+  const check=async()=>{await reg.update();watch(reg.installing);await look()};
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(async x=>{
+    reg=x; watch(reg.installing); reg.addEventListener("updatefound",()=>watch(reg.installing));
+    await navigator.serviceWorker.ready;
+    $("off").textContent="✓ オフラインで使えます（第"+VER+"版）"; $("chkrow").hidden=false;
+    check().catch(()=>{});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)check().catch(()=>{})});
+  }).catch(()=>{$("off").textContent="オフラインの準備ができませんでした。ネットにつないで開き直してください。"});
+  $("updgo").onclick=()=>location.reload();
+  $("chk").onclick=async()=>{
+    $("chkmsg").textContent="確認しています…";
+    try{await check();$("chkmsg").textContent=!$("upd").hidden?"":reg.installing?"新しい版を取り込んでいます…":"最新版です"}
+    catch{$("chkmsg").textContent="確認できませんでした。ネットにつないで試してください。"}
+  };
 }
 </script>
 </body>

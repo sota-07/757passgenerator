@@ -19,8 +19,8 @@ body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 "BIZ UDPGothic","Y
  background:repeating-linear-gradient(0deg,var(--mat) 0 5px,var(--mat2) 5px 6px)}
 main{max-width:680px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 16px 20px;display:grid;gap:16px}
 h1{font-size:17px;margin:0}
-.card{background:var(--card);border:9px solid var(--edge);border-radius:7px;height:330px;padding:18px;display:flex;justify-content:center;align-items:center;overflow:auto;box-shadow:0 2px 5px #0004}
-#verse{writing-mode:vertical-rl;font:500 27px/1.75 "BIZ UDPMincho","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.06em;max-height:100%}
+.card{background:var(--card);border:9px solid var(--edge);border-radius:7px;min-height:200px;padding:16px;display:flex;justify-content:center;align-items:center;overflow:auto;box-shadow:0 2px 5px #0004}
+#verse{writing-mode:vertical-rl;font:500 27px/1.75 "BIZ UDPMincho","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.06em;max-height:300px}
 #verse div{white-space:nowrap}
 #verse.many{font-size:19px}
 #verse div.head{white-space:normal;color:var(--red)}
@@ -48,6 +48,16 @@ input[type=number]{width:5em}
 #chips{margin-top:10px} #chips:empty{display:none}
 #chips button{border-width:1px;font-weight:400;padding:6px 12px}
 #chips button::after{content:" ×";font-weight:700}
+.len{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 14px}
+.len button{width:52px;height:52px;padding:0;font-size:26px;line-height:1}
+.len input[type=number]{width:3.2em;font-size:32px;font-weight:700;text-align:center;padding:2px 4px;appearance:textfield;-moz-appearance:textfield}
+.len input::-webkit-inner-spin-button,.len input::-webkit-outer-spin-button{appearance:none;margin:0}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.presets button{height:44px;padding:0;border:1px solid var(--edge)}
+.presets button[aria-pressed=true]{background:var(--edge);color:#fff}
+details{display:grid} summary{background:var(--card);border-radius:7px;padding:13px 16px;font-weight:700;cursor:pointer}
+details[open] summary{margin-bottom:12px} details fieldset+fieldset{margin-top:12px}
+#pw .n{color:var(--red)} #pw .s{color:#1f5fa8}
 .hint{color:var(--sub);font-size:14px;margin:8px 0 0} .hint:empty{display:none} .err{color:var(--red)}
 .bar{position:sticky;bottom:0;background:var(--edge);color:#fff;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
 .bar>div{max-width:648px;margin:auto}
@@ -57,7 +67,7 @@ input[type=number]{width:5em}
 .bar button:disabled{opacity:.45;cursor:default}
 .bar :focus-visible{outline-color:#fff}
 .note{font-size:14px;margin:0}
-@media(max-width:480px){#verse{font-size:21px}.card{height:290px;padding:10px}}
+@media(max-width:480px){#verse{font-size:21px}.card{min-height:166px;padding:10px}}
 </style>
 </head>
 <body>
@@ -65,19 +75,26 @@ input[type=number]{width:5em}
 <h1>KarutaPass</h1>
 <div class="card"><div id="verse"></div></div>
 <div class="out"><div id="pw"></div><div id="info"></div></div>
-<fieldset><legend>形</legend><div class="row"><select id="mode" aria-label="形">
-<option value="auto">おまかせ（2〜8語・字数に合わせる）</option>
-<option value="2">文・2語</option><option value="3">文・3語</option><option value="4">文・4語</option><option value="5">文・5語</option><option value="6" selected>文・6語</option><option value="7">文・7語</option><option value="8">文・8語</option>
-<option value="h">五七五</option><option value="t">短歌（五七五七七）</option></select></div></fieldset>
+<fieldset><legend>字数</legend>
+<div class="len"><button id="dn" aria-label="1文字減らす">−</button><input type="number" id="len" aria-label="字数" min="1" max="99" value="12" inputmode="numeric"><span>文字</span><button id="up" aria-label="1文字増やす">＋</button></div>
+<div class="presets" id="presets"></div>
+<p class="hint" id="lhint" role="status"></p></fieldset>
+<details id="more"><summary>くわしい設定（語数・記号・数字など）</summary>
+<fieldset><legend>語数</legend><div class="row"><select id="mode" aria-label="語数">
+<option value="auto" selected>おまかせ（字数に合わせる）</option>
+<option value="1">1語</option><option value="2">2語</option><option value="3">3語</option><option value="4">4語</option><option value="5">5語</option><option value="6">6語</option><option value="7">7語</option><option value="8">8語</option>
+<option value="h">五七五</option><option value="t">短歌（五七五七七）</option></select></div>
+<p class="hint">今の字数で作れない語数は選べません。字数を増やすと選べるようになります。</p></fieldset>
+<fieldset><legend>字数の決め方</legend><div class="row"><select id="lmode" aria-label="字数の決め方">
+<option value="eq">ちょうど</option><option value="max">この字数以下</option><option value="min">この字数以上</option><option value="range">この字数以上、上限あり</option><option value="">指定しない</option></select>
+<span id="lb">上限 <input type="number" id="lmax" aria-label="字数の上限" min="1" max="999" value="32" inputmode="numeric"> 文字</span></div></fieldset>
+<fieldset><legend>大文字・小文字</legend><label><input type="checkbox" id="rcase" checked> 1文字ずつランダムにする</label></fieldset>
 <fieldset><legend>必ず入れる単語</legend><div class="row"><input id="word" aria-label="必ず入れる単語" placeholder="例：ねこ　京都　taiko" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button id="add">追加</button></div>
 <div id="chips" class="row"></div><p class="hint" id="wmsg" role="status"></p></fieldset>
 <fieldset><legend>記号</legend><div class="syms" id="syms"></div><div class="row" style="margin-bottom:12px"><button id="son">全部オン</button><button id="soff">全部オフ</button></div><div class="row"><select id="place" aria-label="記号の入れ方">
-<option value="each" selected>単語の間に入れる（1か所ずつランダム）</option><option value="same">単語の間に入れる（1種類で統一）</option><option value="end">最後に1つ入れる</option><option value="all">最後にオンの記号を全部入れる</option></select></div></fieldset>
-<fieldset><legend>数字</legend><div class="row"><select id="num" aria-label="数字の桁数"></select></div></fieldset>
-<fieldset><legend>字数</legend><div class="row"><select id="lmode" aria-label="字数の指定方法">
-<option value="">指定なし</option><option value="min">○文字以上</option><option value="max">○文字以下</option><option value="range">○文字以上 ○文字以下</option><option value="eq">ちょうど○文字</option></select>
-<span id="la"><input type="number" id="lmin" aria-label="文字数（下限）" min="1" max="999" value="16" inputmode="numeric"> <span id="lt"></span></span><span id="lb"><input type="number" id="lmax" aria-label="文字数（上限）" min="1" max="999" value="32" inputmode="numeric"> 文字以下</span></div>
-<p class="hint" id="lhint"></p></fieldset>
+<option value="each" selected>単語の間に入れる（1か所ずつランダム）</option><option value="rand1">好きな位置に1つ</option><option value="rand2">好きな位置に2つ</option><option value="rand3">好きな位置に3つ</option><option value="same">単語の間に入れる（1種類で統一）</option><option value="end">最後に1つ入れる</option><option value="all">最後にオンの記号を全部入れる</option></select></div></fieldset>
+<fieldset><legend>数字</legend><div class="row"><select id="num" aria-label="数字の桁数"></select></div><p class="hint">1桁ずつ、単語の途中も含めたランダムな位置に入ります。</p></fieldset>
+</details>
 <p class="note">「が・で・を」はパスワードに入りません。必ず入れる単語は、知られている前提で強さに数えていません。つづりは画面のとおりに入力してください。生成したものはどこにも保存されません。</p>
 <p class="note" id="off" role="status"></p>
 </main>
@@ -126,6 +143,10 @@ for(const key in RAW){
   for(const w of W[key]) for(const n of new Set([w.d,w.k,hira(w.d)])) DIC.set(n,[...(DIC.get(n)||[]),w]);
 }
 
+// 名詞をまとめたもの（つづりが同じ語は1つ）と、全部をまとめたもの
+const merge=ks=>{const m=new Map();for(const k of ks)for(const w of W[k])if(!m.has(w.r))m.set(w.r,w);return [...m.values()]};
+W.noun=merge(["sub","obj","place"]); W.any=merge(["sub","obj","place","mod","verb"]);
+
 // ---- 偏りのない暗号用乱数（BigInt、0以上n未満） ----
 function rnd(n){
   const len=(n-1n).toString(2).length,b=new Uint8Array(Math.ceil(len/8));
@@ -155,14 +176,21 @@ function line(forms,len){
   }
   return cache[id]=all;
 }
-const G=[[["mod",""],["sub","が"]]], P=[[["place","で"]]], O=[[["obj","を"]]], MO=[[["mod",""],["obj","を"]]], V=[[["verb",""]]], T=[[["time",""]]], MP=[[["mod",""],["place","で"]]];
-const K5=[[["mod",""],["sub",""]],[["sub","が"]]], K7=[[["place","で"],["obj","を"]]], K5b=[[["verb",""]],[["adv",""],["verb",""]]];
-const FORM={
-  2:[[G]], 3:[[G],[V]], 8:[[T],[G],[MP],[MO],[V]],
-  4:[[G],[O],[V]], 5:[[G],[P],[O],[V]], 6:[[G],[P],[MO],[V]], 7:[[T],[G],[P],[MO],[V]],
-  h:[[K5,5],[K7,7],[K5b,5]],
-  t:[[K5,5],[K7,7],[K5b,5],[G,7],[[[["obj","を"],["verb",""]]],7]]
+// 1つの句：f=型, len=拍数, j=表示のとき前の句につなげる
+const one=(k,p="",j=false)=>({f:[[[k,p]]],j});
+const M=one("mod"),S=one("sub","が",true),S0=one("sub","が"),P=one("place","で"),Pj=one("place","で",true),O=one("obj","を"),Oj=one("obj","を",true),V=one("verb"),T=one("time");
+const K5={f:[[["mod",""],["sub",""]],[["sub","が"]]],len:5},K7={f:[[["place","で"],["obj","を"]]],len:7},K5b={f:[[["verb",""]],[["adv",""],["verb",""]]],len:5};
+const FORM={ // 語数ごとの並べ方。複数あれば全部を候補にする
+  1:[[one("any")]],
+  2:[[M,one("noun","",true)],[one("noun","を"),V],[one("noun","と"),one("noun")]],
+  3:[[M,S,V],[S0,O,V],[P,O,V],[M,Oj,V]],
+  4:[[M,S,O,V],[S0,P,O,V],[S0,M,Oj,V]],
+  5:[[M,S,P,O,V],[M,S,M,Oj,V]],
+  6:[[M,S,P,M,Oj,V]], 7:[[T,M,S,P,M,Oj,V]], 8:[[T,M,S,M,Pj,M,Oj,V]],
+  h:[[K5,K7,K5b]],
+  t:[[K5,K7,K5b,{f:[[["mod",""],["sub","が"]]],len:7},{f:[[["obj","を"],["verb",""]]],len:7}]]
 };
+
 // ---- 数え上げ ----
 // 「ローマ字の文字数」と「単語数」ごとに組み合わせ数を集計し、条件に合うものを正確に数える。
 // 生成も同じ集計を使うので、条件に合う全パターンが同じ確率で出る。
@@ -173,9 +201,9 @@ function bucket(items){
   return m;
 }
 const bcache=new Map();
-function shape(mode,pins){
+function shape(form,pins){
   // 辞書にある語は合う場所にはめ、はまらない語は先頭に置く
-  const items=FORM[mode].map(([f,l])=>line(f,l)),orig=[...items],head=[];
+  const items=form.map(x=>line(x.f,x.len)),orig=[...items],head=[];
   for(const p of pins){
     let ok=false;
     for(const w of p.dic){
@@ -198,24 +226,32 @@ function shape(mode,pins){
     for(const [a,ca] of P[P.length-1]) for(const [k,v] of b) n.set(a+k,(n.get(a+k)||0n)+ca*BigInt(v.length));
     P.push(n);
   }
-  return {B,P,head};
+  return {B,P,head,form};
 }
 const pow=(a,b)=>BigInt(a)**BigInt(b);
-function extra(c,words){ // 記号と数字で増える [文字数, 通り数]
-  const k=c.syms.length,gaps=words+(c.num?1:0)-1;
-  let l=c.num,m=pow(10,c.num);
-  if(k&&c.place==="same"&&gaps){l+=gaps;m*=BigInt(k)}
-  if(k&&c.place==="each"){l+=gaps;m*=pow(k,gaps)}
-  if(k&&c.place==="end"){l+=1;m*=BigInt(k)}
-  if(k&&c.place==="all"){l+=k;for(let i=2;i<=k;i++)m*=BigInt(i)}
-  return [l,m];
+const choose=(n,k)=>{let r=1n;for(let i=1;i<=k;i++)r=r*BigInt(n-k+i)/BigInt(i);return k<0||k>n?0n:r};
+const symPlan=(c,words)=>{ // 記号の個数と入れ方
+  const k=c.syms.length; if(!k) return [0,""];
+  if(c.place.startsWith("rand")) return [+c.place[4],"rand"];
+  if(c.place==="end") return [1,"end"]; if(c.place==="all") return [k,"all"];
+  return words>1?[words-1,c.place]:[1,"rand"]; // 1語なら間がないので、好きな位置に1つ
+};
+// letters：ローマ字の文字数、alpha：そのうち英字の数 → [全体の文字数, 通り数]
+function extra(c,words,letters,alpha){
+  const k=c.syms.length,[n,how]=symPlan(c,words); let m=pow(10,c.num);
+  if(how==="same") m*=BigInt(k); if(how==="each"||how==="end") m*=pow(k,n);
+  if(how==="rand") m*=pow(k,n)*choose(letters+n,n);
+  if(how==="all") for(let i=2;i<=k;i++) m*=BigInt(i);
+  if(c.rcase&&alpha>1) m*=pow(2,alpha)-2n; // 全部大文字・全部小文字は除く
+  if(c.num) m*=choose(letters+n+c.num,c.num)-1n; // 数字の位置。全部が最後に並ぶ形は除く
+  return [letters+n+c.num,m];
 }
 function solve(c){
   let total=0n,lo=Infinity,hi=0; const ends=[];
-  for(const mode of c.mode==="auto"?["2","3","4","5","6","7","8"]:[c.mode]){
-    const sh=shape(mode,c.pins),hl=sh.head.reduce((a,p)=>a+p.r.length,0);
+  for(const mode of c.mode==="auto"?["1","2","3","4","5","6","7","8"]:[c.mode]) for(const form of FORM[mode]){
+    const sh=shape(form,c.pins),hl=sh.head.reduce((a,p)=>a+p.r.length,0),dg=sh.head.reduce((a,p)=>a+(p.r.match(/\d/g)||[]).length,0);
     for(const [key,n] of sh.P[sh.P.length-1]){
-      const [xl,xm]=extra(c,key%64+sh.head.length),len=(key>>6)+hl+xl;
+      const lt=(key>>6)+hl,[len,xm]=extra(c,key%64+sh.head.length,lt,lt-dg);
       lo=Math.min(lo,len);hi=Math.max(hi,len);
       if(len<c.min||len>c.max) continue;
       ends.push({sh,key,n:n*xm});total+=n*xm;
@@ -227,14 +263,27 @@ function draw(map){ // [値, 重み] の列から重みどおりに1つ選ぶ
   let t=0n; for(const [,n] of map) t+=n;
   let x=rnd(t); for(const [v,n] of map){if(x<n)return v;x-=n}
 }
+const insert=(a,items)=>{ // itemsを順番どおり、位置は全通り同じ確率で混ぜる
+  const n=a.length+items.length,at=new Set(); while(at.size<items.length) at.add(Number(rnd(BigInt(n))));
+  let i=0,j=0; return Array.from({length:n},(_,x)=>at.has(x)?items[j++]:a[i++]);
+};
 function decorate(core,c){
-  const D=Array.from({length:c.num},()=>pick([..."0123456789"])).join(""),t=[...core.words]; if(D)t.push(D);
-  if(!c.syms.length) return t.join("");
-  if(c.place==="same") return t.join(pick(c.syms));
-  if(c.place==="each") return t.reduce((a,x)=>a+pick(c.syms)+x);
-  if(c.place==="end") return t.join("")+pick(c.syms);
-  const a=[...c.syms]; for(let i=a.length-1;i>0;i--){const j=Number(rnd(BigInt(i+1)));[a[i],a[j]]=[a[j],a[i]]}
-  return t.join("")+a.join("");
+  const [n,how]=symPlan(c,core.words.length),any=()=>pick(c.syms),up=()=>rnd(2n)===1n;
+  let words=core.words;
+  if(c.rcase){
+    const L=words.join("").match(/[A-Za-z]/g)?.length||0; let t;
+    do t=words.map(w=>[...w].map(x=>up()?x.toUpperCase():x.toLowerCase()).join("")); while(L>1&&(!/[a-z]/.test(t.join(""))||!/[A-Z]/.test(t.join(""))));
+    words=t;
+  }
+  const one=how==="same"?any():""; let a=[];
+  words.forEach((w,i)=>{if(i&&how==="same")a.push(one);if(i&&how==="each")a.push(any());a.push(...w)});
+  if(how==="rand") a=insert(a,Array.from({length:n},any));
+  if(how==="end") a.push(any());
+  if(how==="all"){const x=[...c.syms];for(let i=x.length-1;i>0;i--){const j=Number(rnd(BigInt(i+1)));[x[i],x[j]]=[x[j],x[i]]}a.push(...x)}
+  if(!c.num) return a.join("");
+  const D=Array.from({length:c.num},()=>pick([..."0123456789"])); let o;
+  do o=insert(a,D); while(a.every((x,i)=>x===o[i])); // 数字が全部最後に並んだらやり直す
+  return o.join("");
 }
 function sample(sol){
   const {sh,key}=draw(sol.ends.map(e=>[e,e.n])); let k=key; const got=[];
@@ -242,8 +291,8 @@ function sample(sol){
     const opt=[]; for(const [b,v] of sh.B[i]){const n=sh.P[i].get(k-b);if(n)opt.push([b,n*BigInt(v.length)])}
     const b=draw(opt); got.unshift(pick(sh.B[i].get(b))); k-=b;
   }
-  return {head:sh.head.map(p=>p.d),text:got.map(x=>x.w.map((w,i)=>w.d+x.p[i]).join("")),
-    words:[...sh.head.map(p=>p.r),...got.flatMap(x=>x.w.map(w=>w.r))]};
+  const text=[]; got.forEach((x,i)=>{const t=x.w.map((w,j)=>w.d+x.p[j]).join("");sh.form[i].j&&text.length?text[text.length-1]+=t:text.push(t)});
+  return {head:sh.head.map(p=>p.d),text,words:[...sh.head.map(p=>p.r),...got.flatMap(x=>x.w.map(w=>w.r))]};
 }
 const UNIT=["","万","億","兆","京","垓","秭","穣","溝","澗","正","載","極"];
 function jp(n){ // 上から2つの位まで表示
@@ -277,34 +326,44 @@ const SYMS=[..."-_.!?@#$%&*+=/:~"]; let pins=[],core=null,sol,last;
 const text=(e,t)=>{e.textContent=t;return e},el=t=>document.createElement(t);
 for(const x of SYMS){const b=text(el("button"),x);b.setAttribute("aria-pressed","-_.!?@#+".includes(x));b.onclick=()=>{b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");update(true)};$("syms").append(b)}
 for(let i=0;i<=8;i++){const o=text(el("option"),i?i+"桁":"なし");o.value=i;o.selected=i===2;$("num").append(o)}
+const int=id=>{const n=parseInt($(id).value,10);return n>0?Math.min(n,999):null};
+const PRE=[8,10,12,16,20];
+for(const n of PRE){const b=text(el("button"),n);b.setAttribute("aria-label",n+"文字");b.onclick=()=>setLen(n);$("presets").append(b)}
+const setLen=n=>{$("len").value=Math.max(1,Math.min(99,n));update(true)};
 function config(){
-  const m=$("lmode").value,v=id=>{const n=parseInt($(id).value,10);return n>0?n:null};
-  const a=v("lmin"),b=v("lmax");
-  return {mode:$("mode").value,pins,num:+$("num").value,place:$("place").value,
+  const m=$("lmode").value,n=int("len");
+  return {mode:$("mode").value,pins,num:+$("num").value,place:$("place").value,rcase:$("rcase").checked,
     syms:[...$("syms").children].filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>x.textContent),
-    min:(m&&m!=="max"&&a)||0,max:(m==="eq"?a:m==="max"||m==="range"?b:null)||Infinity};
+    min:(m&&m!=="max"&&n)||0,max:(m==="eq"||m==="max"?n:m==="range"?int("lmax"):null)||Infinity};
 }
-// keep：言葉はそのままで記号・数字だけ付け直す（字数の条件から外れるときは作り直す）
+// keep：条件に合うなら言葉はそのままで、記号・数字・大文字小文字だけ付け直す
 function update(keep){
-  const c=config(),m=$("lmode").value; sol=solve(c);
-  $("la").hidden=!m||m==="max"; $("lb").hidden=m!=="max"&&m!=="range"; $("lt").textContent=m==="eq"?"文字":"文字以上";
-  const ok=sol.total>0n;
+  const m=$("lmode").value; let c=config(),note="";
+  // 今の字数で作れない語数は選べないようにする
+  for(const o of $("mode").options) o.disabled=o.value!=="auto"&&!solve({...c,mode:o.value}).total;
+  if($("mode").selectedOptions[0].disabled){note=$("mode").selectedOptions[0].textContent+"はこの字数では作れないので、おまかせに戻しました。";$("mode").value="auto";c=config()}
+  sol=solve(c); const ok=sol.total>0n;
+  $("lb").hidden=m!=="range";
+  for(const b of $("presets").children) b.setAttribute("aria-pressed",+b.textContent===int("len"));
   $("lhint").className="hint"+(ok?"":" err");
-  $("lhint").textContent=c.min>c.max?"下限が上限より大きくなっています。":ok?`今の設定で作れるのは ${sol.lo}〜${sol.hi}文字です。`
-    :`この字数では作れません。今の設定で作れるのは ${sol.lo}〜${sol.hi}文字です。${c.mode==="auto"?"":"形を「おまかせ」にすると幅が広がります。"}`;
+  // 伸ばすとどれだけ強くなるかを見せる
+  const next=m==="eq"&&c.mode==="auto"&&ok?[12,16,20,24].filter(n=>n>c.min).slice(0,2).map(n=>[n,solve({...c,min:n,max:n}).total]).filter(x=>x[1]).map(([n,t])=>`${n}文字にすると${crack(t)}`):[];
+  $("lhint").textContent=c.min>c.max?"上限が下限より小さくなっています。":!ok?`この字数では作れません。今の設定で作れるのは${sol.lo}〜${sol.hi}文字です。`
+    :note||(next.length?"破られるまで："+next.join("、")+"。":"");
   $("count").replaceChildren(text(el("small"),"この条件で "),jp(sol.total),text(el("small")," 通り"));
   const bits=ok?log2(sol.total):0;
-  $("strength").textContent=ok?`強さ：${bits<45?"弱め（大事なアカウントには使わない）":bits<60?"ふつう":"強い"}　約${Math.floor(bits)}ビット`:"条件に合うパスワードがありません";
+  $("strength").textContent=ok?`強さ：${bits<45?"弱め（大事なものには不向き）":bits<60?"ふつう":"強い"}　約${Math.floor(bits)}ビット`:"条件に合うパスワードがありません";
   $("crack").textContent=ok?`破られるまで：${crack(sol.total)}（毎秒100億回で計算）`:"";
   $("gen").disabled=$("copy").disabled=!ok; $("copy").textContent="コピー";
-  if(!ok){core=null;last="";$("verse").replaceChildren();$("pw").textContent="—";$("info").textContent="字数か形の設定を変えてください";return}
-  let pw=keep&&core?decorate(core,c):"";
-  if(!pw||pw.length<c.min||pw.length>c.max){core=sample(sol);pw=decorate(core,c)}
+  if(!ok){core=null;last="";$("verse").replaceChildren();$("pw").textContent="—";$("info").textContent="字数か設定を変えてください";return}
+  let pw=keep===true&&core?decorate(core,c):"";
+  if(!pw||pw.length<c.min||pw.length>c.max||(c.mode!=="auto"&&core.mode!==c.mode)){core=sample(sol);core.mode=c.mode;pw=decorate(core,c)}
   last=pw;
   const L=core.text.map(t=>text(el("div"),t));
   if(core.head.length){const h=text(el("div"),core.head.join("・"));h.className="head";L.unshift(h)}
   $("verse").className=L.length>5?"many":""; $("verse").replaceChildren(...L);
-  $("pw").textContent=pw; $("info").textContent=pw.length+"文字";
+  $("pw").replaceChildren(...pw.match(/\d+|[A-Za-z]+|[^A-Za-z\d]+/g).map(t=>{const e=text(el("span"),t);e.className=/\d/.test(t)?"n":/[A-Za-z]/.test(t)?"":"s";return e}));
+  $("info").textContent=pw.length+"文字";
 }
 function chips(){$("chips").replaceChildren(...pins.map(p=>{const b=text(el("button"),p.d===p.r?p.d:`${p.d}（${p.r}）`);b.setAttribute("aria-label",p.d+"を外す");b.onclick=()=>{pins=pins.filter(x=>x!==p);chips();update()};return b}))}
 function add(){
@@ -321,9 +380,11 @@ $("add").onclick=add;
 $("word").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();add()}};
 for(const [id,v] of [["son",true],["soff",false]])$(id).onclick=()=>{for(const b of $("syms").children)b.setAttribute("aria-pressed",v);update(true)};
 $("gen").onclick=()=>{update();scrollTo({top:0})};
-for(const id of ["mode","lmode"])$(id).onchange=()=>update();
-for(const id of ["lmin","lmax"])$(id).oninput=()=>update(true);
-for(const id of ["num","place"])$(id).onchange=()=>update(true);
+$("dn").onclick=()=>setLen((int("len")||12)-1); $("up").onclick=()=>setLen((int("len")||12)+1);
+$("mode").onchange=()=>update(); $("lmode").onchange=()=>update(true);
+for(const id of ["len","lmax"])$(id).oninput=()=>{if(int(id))update(true)};
+$("len").onblur=()=>setLen(int("len")||12);
+for(const id of ["num","place","rcase"])$(id).onchange=()=>update(true);
 $("copy").onclick=async()=>{
   const t=last;let ok=true;
   try{await navigator.clipboard.writeText(t)}
